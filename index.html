@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KeyFlow" />
+  <title>KeyFlow Studio — Interactive Piano Learning Game</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== TOP STUDIO BAR ==================== -->
+    <header class="top-bar">
+      <div class="brand" id="brand-home" title="KeyFlow Studio">
+        <div class="brand-icon">🎹</div>
+        <div class="brand-text">
+          <span class="brand-name">KeyFlow</span>
+          <span class="brand-sub">Piano Studio</span>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Primary Navigation">
+        <button class="nav-btn active" data-view="play">
+          <span>🎵</span><span class="nav-txt">Play &amp; Learn</span>
+        </button>
+        <button class="nav-btn" data-view="library">
+          <span>📚</span><span class="nav-txt">Academy &amp; Songs</span>
+        </button>
+        <button class="nav-btn" data-view="chords">
+          <span>🎹</span><span class="nav-txt">Chords</span>
+        </button>
+        <button class="nav-btn" data-view="trainers">
+          <span>🎯</span><span class="nav-txt">Skill Arcade</span>
+        </button>
+        <button class="nav-btn" data-view="freeplay">
+          <span>✨</span><span class="nav-txt">Free Play</span>
+        </button>
+      </nav>
+
+      <div class="header-right">
+        <div class="streak-pill" id="streak-pill" title="Daily Practice Streak">
+          🔥 <span id="streak-count">1</span>d
+        </div>
+
+        <div class="profile-pill" id="open-profile-btn" title="View Player Profile, Stats & Reset Options">
+          <span class="rank-badge" id="rank-badge">🎹</span>
+          <div class="rank-meta">
+            <span class="rank-title" id="rank-title">Player 1</span>
+            <div class="xp-bar-mini"><div class="xp-bar-fill" id="xp-bar-fill" style="width:0%"></div></div>
+          </div>
+        </div>
+
+        <button class="icon-btn" id="open-users-btn" title="Switch or Add Players (Ctrl+U)">👥</button>
+
+        <button class="mic-pill" id="mic-mode-btn" title="Real Piano Mode: listen to your acoustic or digital piano via microphone">
+          <span class="mic-dot"></span>
+          <span class="mic-label" id="mic-mode-label">🎤 Real Piano</span>
+        </button>
+
+        <button class="midi-pill" id="midi-status-btn" title="Connect a USB or Bluetooth MIDI Keyboard">
+          <span class="midi-dot"></span>
+          <span class="midi-text" id="midi-status-text">MIDI Ready</span>
+        </button>
+
+        <button class="pwa-install-pill" id="pwa-install-btn" title="Install KeyFlow Studio as an App on your Phone, Tablet or PC">
+          📲 <span>Install App</span>
+        </button>
+
+        <button class="icon-btn" id="open-settings-btn" title="Studio Settings (Sound, Theme, Keyboard)">⚙️</button>
+      </div>
+    </header>
+
+    <!-- ==================== LIVE REAL PIANO MIC BAR ==================== -->
+    <div class="mic-monitor-bar" id="mic-monitor-bar" aria-live="polite">
+      <div class="mic-bar-left">
+        <span class="mic-live-badge" id="mic-live-badge">● LISTENING</span>
+        <div class="mic-vu-wrap" title="Live Microphone Input Level">
+          <div class="mic-vu-track">
+            <div class="mic-vu-fill" id="mic-vu-fill"></div>
+            <div class="mic-thresh-mark" id="mic-thresh-mark" style="left:38%"></div>
+          </div>
+        </div>
+        <span class="mic-detected-pill" id="mic-detected-pill">Play a note on your piano...</span>
+      </div>
+
+      <div class="mic-bar-right">
+        <label class="mic-sens-control" title="Adjust microphone sensitivity if notes are missed or room noise triggers">
+          <span>Sens</span>
+          <input type="range" id="mic-sens-slider" min="10" max="95" value="62" />
+          <span id="mic-sens-val">62</span>
+        </label>
+        <button class="mini-btn" id="btn-mic-calibrate" title="Measure ambient room noise for 1.4 seconds">🎚 Calibrate Room</button>
+        <button class="mini-btn" id="btn-mic-backing" title="Toggle accompaniment track (enable only with headphones to prevent echo)">🔇 Backing Muted</button>
+        <button class="mini-btn" id="btn-mic-stop" title="Exit Real Piano Mode">✕ Stop Mic</button>
+      </div>
+    </div>
+
+    <!-- ==================== MAIN STAGE ==================== -->
+    <main class="main-stage">
+      <!-- Non-blocking Portrait Orientation Hint for Phones -->
+      <div class="rotate-hint-banner" id="rotate-hint-banner">
+        <span>📱 Tip: Rotate your phone to <strong>Landscape</strong> for wider piano keys!</span>
+        <button class="mini-btn" id="btn-dismiss-rotate">Got it</button>
+      </div>
+
+      <!-- ============ VIEW 1: PLAY & LEARN HIGHWAY ============ -->
+      <section class="view-panel active" id="view-play">
+        <div class="play-toolbar">
+          <div class="song-now-playing">
+            <button class="song-picker-btn" id="open-library-shortcut" title="Switch Song or Lesson">
+              <span class="song-picker-title" id="current-song-title">Ode to Joy</span>
+              <span class="song-picker-meta" id="current-song-meta">Beethoven · C Major · 112 BPM ▾</span>
+            </button>
+            <button class="ctrl-chip" id="btn-upload-midi-bar" title="Upload your own .mid / .midi file to play">📂 MIDI</button>
+          </div>
+
+          <div class="transport-group">
+            <button class="play-cta-btn" id="btn-play-pause">▶ Play</button>
+            <button class="icon-btn" id="btn-restart" title="Restart Song (R)">↺</button>
+
+            <div class="segmented" role="group" aria-label="Practice Mode">
+              <button class="seg-btn active" data-mode="learn" title="Wait Mode: pauses until you hit the right key(s)">Wait Mode</button>
+              <button class="seg-btn" data-mode="play" title="Arcade Play: real-time timing, combos & stars">Play Arcade</button>
+              <button class="seg-btn" data-mode="demo" title="Listen & watch auto-played demonstration">Listen</button>
+            </div>
+
+            <div class="segmented" role="group" aria-label="Hand Selection">
+              <button class="seg-btn active" data-hand="both">Both</button>
+              <button class="seg-btn" data-hand="right">Right</button>
+              <button class="seg-btn" data-hand="left">Left</button>
+            </div>
+          </div>
+
+          <div class="transport-group">
+            <div class="speed-control" title="Adjust Tempo Speed">
+              <span>⚡</span>
+              <input type="range" id="speed-slider" min="40" max="130" step="5" value="100" />
+              <span id="speed-value">100%</span>
+            </div>
+
+            <button class="ctrl-chip" id="btn-toggle-metronome" title="Toggle Metronome Click">⏱ Metronome</button>
+            <button class="ctrl-chip active" id="btn-toggle-staff" title="Show/Hide Live Sheet Music Staff">🎼 Staff</button>
+          </div>
+        </div>
+
+        <div class="play-subbar">
+          <div class="scrubber-wrap">
+            <div class="loop-btns" title="Set A-B Practice Loop">
+              <button class="mini-btn" id="btn-loop-a">A</button>
+              <button class="mini-btn" id="btn-loop-b">B</button>
+              <button class="mini-btn" id="btn-loop-clear" title="Clear Loop">✕</button>
+            </div>
+            <div class="scrubber-track" id="scrubber-track" title="Click to jump anywhere in the song">
+              <div class="scrubber-rail">
+                <div class="scrubber-loop-band" id="scrubber-loop-band"></div>
+                <div class="scrubber-fill" id="scrubber-fill"></div>
+              </div>
+            </div>
+            <span class="hud-label" id="beat-progress-label">0%</span>
+          </div>
+
+          <div class="hud-metrics">
+            <div class="hud-stat">
+              <span class="hud-label">Score</span>
+              <span class="hud-val" id="hud-score">0</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label">Combo</span>
+              <span class="hud-val combo" id="hud-combo">0</span>
+              <span class="hud-val mult" id="hud-mult">1×</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label">Acc</span>
+              <span class="hud-val acc" id="hud-acc">100%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Synchronized Grand Staff -->
+        <div class="staff-strip" id="staff-strip">
+          <canvas id="play-staff-canvas"></canvas>
+          <span class="staff-badge" id="staff-key-badge">C Major</span>
+        </div>
+
+        <!-- Falling-Notes Canvas -->
+        <div class="highway-wrap">
+          <canvas id="highway-canvas"></canvas>
+          <div class="song-tip-banner" id="song-tip-banner">
+            <strong>Coach Tip:</strong> <span id="song-tip-text">Press Play or hit the first highlighted key to begin!</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ VIEW 2: ACADEMY & SONG LIBRARY ============ -->
+      <section class="view-panel" id="view-library">
+        <div class="library-scroll">
+          <div class="library-hero">
+            <div class="hero-copy">
+              <h1>Learn Piano the Joyful Way</h1>
+              <p>Progress smoothly from your first Middle C to Concert Mastery across 24 guided conservatory lessons (8 Beginner, 8 Intermediate &amp; 8 Advanced Mastery), 12 iconic songs, 216 interactive chords, or your own uploaded MIDI files.</p>
+            </div>
+            <div class="hero-stats">
+              <div class="hero-stat-card">
+                <div class="hero-stat-num" id="lib-total-stars">0</div>
+                <div class="hero-stat-lbl">Stars Earned</div>
+              </div>
+              <div class="hero-stat-card">
+                <div class="hero-stat-num" id="lib-total-xp">0</div>
+                <div class="hero-stat-lbl">Total XP</div>
+              </div>
+              <div class="hero-stat-card">
+                <div class="hero-stat-num" id="lib-ach-count">0/11</div>
+                <div class="hero-stat-lbl">Badges</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Custom MIDI Upload & Personal Library -->
+          <div class="midi-upload-zone" id="midi-dropzone">
+            <div class="midi-drop-info">
+              <span class="midi-drop-icon">📂</span>
+              <div>
+                <div class="midi-drop-title">Upload Your Own MIDI Songs (.mid / .midi)</div>
+                <div class="setting-desc">Drag &amp; drop any Standard MIDI file here or click Browse — automatically splits Right &amp; Left hands, reads tempo/key, and plays in Wait Mode, Play Arcade, or Real Piano Mode!</div>
+              </div>
+            </div>
+            <button class="play-cta-btn" id="btn-upload-midi-lib">＋ Upload MIDI File</button>
+          </div>
+
+          <div id="custom-midi-section" style="display:none;">
+            <div class="section-header">
+              <h2>🎹 My Imported MIDI Songs</h2>
+              <span class="setting-desc" id="custom-midi-count">0 songs saved</span>
+            </div>
+            <div class="card-grid" id="custom-midi-grid"></div>
+          </div>
+
+          <div class="section-header">
+            <div>
+              <h2>🎓 Guided Piano Academy</h2>
+              <span class="setting-desc" id="academy-progress-sub">24 interactive lessons — Beginner (1–8), Intermediate (9–16) &amp; Advanced Mastery (17–24)</span>
+            </div>
+            <div class="filter-bar">
+              <button class="filter-pill active" data-academy-track="all">All (24)</button>
+              <button class="filter-pill beginner-pill" data-academy-track="beginner">🌱 Beginner (8)</button>
+              <button class="filter-pill inter-pill" data-academy-track="intermediate">🎵 Intermediate (8)</button>
+              <button class="filter-pill mastery-pill" data-academy-track="advanced">👑 Advanced &amp; Mastery (8)</button>
+            </div>
+          </div>
+          <div class="card-grid" id="lessons-grid"></div>
+
+          <div class="section-header">
+            <h2>🎼 Song Library</h2>
+            <div class="filter-bar">
+              <input type="search" class="search-input" id="song-search" placeholder="Search songs or composers..." />
+              <button class="filter-pill active" data-diff="all">All</button>
+              <button class="filter-pill" data-diff="1">★ Beginner</button>
+              <button class="filter-pill" data-diff="2">★★ Intermediate</button>
+              <button class="filter-pill" data-diff="3">★★★ Advanced</button>
+              <button class="filter-pill" data-diff="4">★★★★ Virtuoso</button>
+            </div>
+          </div>
+          <div class="card-grid" id="songs-grid"></div>
+        </div>
+      </section>
+
+      <!-- ============ VIEW 2.5: LEARN ALL CHORDS ENCYCLOPEDIA ============ -->
+      <section class="view-panel" id="view-chords">
+        <div class="chords-shell">
+          <!-- Top Mastery & Category Bar -->
+          <div class="chords-topbar">
+            <div class="chords-root-bar" id="chords-root-bar" role="group" aria-label="Select Chord Root Note"></div>
+
+            <div class="chords-filter-right">
+              <div class="segmented" role="group" aria-label="Chord Category">
+                <button class="seg-btn active" data-chord-cat="all">All (18)</button>
+                <button class="seg-btn" data-chord-cat="triad">Triads</button>
+                <button class="seg-btn" data-chord-cat="seventh">7ths &amp; 6ths</button>
+                <button class="seg-btn" data-chord-cat="extended">Extended</button>
+              </div>
+              <div class="chords-mastery-pill" title="Play any chord on your piano, MIDI, or keyboard to master it!">
+                <span>🏆</span>
+                <span id="chords-mastery-label">0 / 216</span>
+                <div class="xp-bar-mini" style="width:64px;"><div class="xp-bar-fill" id="chords-mastery-fill" style="width:0%"></div></div>
+              </div>
+              <button class="btn-sm primary" id="btn-ce-next">Next Unmastered →</button>
+            </div>
+          </div>
+
+          <!-- Two-Column Interactive Workspace -->
+          <div class="chords-workspace">
+            <!-- Left: Active Chord Spotlight + Live Grand Staff + Controls -->
+            <div class="chord-spotlight-card">
+              <div class="ce-head">
+                <div>
+                  <div class="ce-symbol-row">
+                    <span class="ce-big-symbol" id="ce-symbol">C</span>
+                    <span class="ce-mastery-badge" id="ce-mastery-badge">Play to Master</span>
+                  </div>
+                  <div class="ce-fullname" id="ce-fullname">C Major</div>
+                  <div class="ce-mood" id="ce-mood">Bright, stable &amp; joyful</div>
+                </div>
+                <div class="ce-staff-mini">
+                  <canvas id="chord-staff-canvas"></canvas>
+                </div>
+              </div>
+
+              <!-- Live Play-to-Master Note Formula Pills -->
+              <div class="ce-notes-row" id="ce-note-pills"></div>
+
+              <div class="ce-tip-box" id="ce-tip">
+                The foundational building block of Western music — count 4 half-steps up from the root, then 3 more.
+              </div>
+
+              <!-- Voicing, Inversion & Audio Controls -->
+              <div class="ce-controls-row">
+                <div class="segmented" id="ce-inversions" role="group" aria-label="Chord Inversion"></div>
+                <button class="ctrl-chip" id="btn-ce-bass" title="Add Left-Hand bass root anchor">+ LH Bass Root</button>
+              </div>
+
+              <div class="ce-actions-row">
+                <button class="play-cta-btn" id="btn-ce-hear">🔊 Hear Chord</button>
+                <button class="btn-sm" id="btn-ce-arp">🎵 Arpeggio</button>
+                <button class="btn-sm" id="btn-ce-dojo">🥋 Quiz in Chord Dojo</button>
+              </div>
+            </div>
+
+            <!-- Right: All Chord Qualities Grid + Famous Progressions -->
+            <div class="chords-right-col">
+              <div class="chords-catalog-card">
+                <div class="studio-card-title" id="ce-grid-heading">All Chords in C — Click any chord to inspect &amp; practice</div>
+                <div class="ce-chord-grid" id="ce-chord-grid"></div>
+              </div>
+
+              <div class="chords-catalog-card">
+                <div class="studio-card-title" id="ce-prog-heading">Popular Progressions in C — Click a chord or hit Play</div>
+                <div class="ce-prog-list" id="ce-progressions"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ VIEW 3: SKILL ARCADE MINI-GAMES ============ -->
+      <section class="view-panel" id="view-trainers">
+        <div class="trainer-shell">
+          <div class="trainer-tabs">
+            <button class="trainer-tab active" data-trainer="sight">👁️ Sight-Reading Sprint</button>
+            <button class="trainer-tab" data-trainer="chord">🥋 Chord Dojo</button>
+            <button class="trainer-tab" data-trainer="ear">👂 Ear Echo</button>
+          </div>
+
+          <div class="trainer-card">
+            <!-- SIGHT-READING PANE -->
+            <div class="trainer-pane active" id="trainer-sight">
+              <div class="trainer-header-row">
+                <div class="segmented">
+                  <button class="seg-btn active" data-sight-clef="treble">Treble (RH)</button>
+                  <button class="seg-btn" data-sight-clef="bass">Bass (LH)</button>
+                  <button class="seg-btn" data-sight-clef="grand">Grand Staff</button>
+                </div>
+                <div class="trainer-stats-row">
+                  <div class="t-stat"><span class="t-stat-val" id="sight-time">60s</span><span class="t-stat-lbl">Time</span></div>
+                  <div class="t-stat"><span class="t-stat-val" id="sight-score">0</span><span class="t-stat-lbl">Score</span></div>
+                  <div class="t-stat"><span class="t-stat-val" id="sight-streak">0</span><span class="t-stat-lbl">Streak</span></div>
+                </div>
+              </div>
+
+              <div class="sight-canvas-box">
+                <canvas id="sight-staff-canvas"></canvas>
+              </div>
+
+              <div class="trainer-feedback" id="sight-feedback">Play the note shown on the staff!</div>
+
+              <div class="trainer-actions-row">
+                <button class="play-cta-btn" id="btn-sight-start">▶ Start 60s Sprint</button>
+                <button class="ctrl-chip" id="btn-sight-zen">∞ Zen Mode (No Timer)</button>
+                <button class="ctrl-chip" id="btn-sight-sharps">♯ Include Sharps</button>
+                <button class="btn-sm" id="btn-sight-hint">💡 Show Key Hint</button>
+              </div>
+            </div>
+
+            <!-- CHORD DOJO PANE -->
+            <div class="trainer-pane" id="trainer-chord">
+              <div class="trainer-header-row">
+                <div class="segmented">
+                  <button class="seg-btn active" data-chord-tier="1">Triads (Maj/Min)</button>
+                  <button class="seg-btn" data-chord-tier="2">+ 7ths &amp; Sus</button>
+                  <button class="seg-btn" data-chord-tier="3">Master All</button>
+                </div>
+                <div class="trainer-stats-row">
+                  <div class="t-stat"><span class="t-stat-val" id="chord-cleared">0</span><span class="t-stat-lbl">Cleared</span></div>
+                  <div class="t-stat"><span class="t-stat-val" id="chord-streak">0</span><span class="t-stat-lbl">Streak</span></div>
+                  <div class="t-stat"><span class="t-stat-val" id="chord-score">0</span><span class="t-stat-lbl">Score</span></div>
+                </div>
+              </div>
+
+              <div class="chord-target-stage">
+                <div class="chord-big-symbol" id="chord-symbol">C</div>
+                <div class="chord-full-name" id="chord-full-name">C Major</div>
+                <div class="chord-hint-text" id="chord-hint-text">Bright &amp; happy triad (Root + M3 + P5)</div>
+                <div class="chord-slots" id="chord-slots"></div>
+              </div>
+
+              <div class="trainer-feedback" id="chord-feedback">Play all notes of the chord simultaneously!</div>
+
+              <div class="trainer-actions-row">
+                <button class="ctrl-chip active" id="btn-chord-hint">💡 Highlight Keys</button>
+                <button class="btn-sm" id="btn-chord-hear">🔊 Hear Chord</button>
+                <button class="btn-sm" id="btn-chord-skip">⏭ Next Chord</button>
+              </div>
+            </div>
+
+            <!-- EAR ECHO PANE -->
+            <div class="trainer-pane" id="trainer-ear">
+              <div class="trainer-header-row">
+                <div class="segmented">
+                  <button class="seg-btn active" data-ear-mode="c5">5-Finger (C–G)</button>
+                  <button class="seg-btn" data-ear-mode="octave">Full Octave</button>
+                  <button class="seg-btn" data-ear-mode="chromatic">Chromatic Pro</button>
+                </div>
+                <div class="trainer-stats-row">
+                  <div class="t-stat"><span class="t-stat-val" id="ear-round">1</span><span class="t-stat-lbl">Round</span></div>
+                  <div class="t-stat"><span class="t-stat-val" id="ear-best">0</span><span class="t-stat-lbl">Best</span></div>
+                </div>
+              </div>
+
+              <div class="ear-stage">
+                <div class="ear-dots" id="ear-dots"></div>
+                <div class="trainer-actions-row">
+                  <button class="play-cta-btn" id="btn-ear-start">▶ Start Round</button>
+                  <button class="btn-sm" id="btn-ear-replay">🔊 Replay Phrase</button>
+                  <button class="btn-sm" id="btn-ear-peek">👀 Peek Keys</button>
+                </div>
+              </div>
+
+              <div class="trainer-feedback" id="ear-feedback">Click Start Round, listen closely, then echo the melody back!</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ VIEW 4: FREE PLAY STUDIO ============ -->
+      <section class="view-panel" id="view-freeplay">
+        <div class="freeplay-shell">
+          <div class="freeplay-grid">
+            <div class="studio-card">
+              <span class="studio-card-title">Live Chord &amp; Note Detector</span>
+              <div class="chord-readout" id="fp-chord-name">Play any keys...</div>
+              <div class="chord-sub-readout" id="fp-chord-sub">Hold 2+ notes to detect triads, 7ths &amp; inversions in real time</div>
+              <div class="active-notes-chips" id="fp-notes-chips"></div>
+            </div>
+
+            <div class="studio-card">
+              <span class="studio-card-title">Live Grand Staff</span>
+              <div class="freeplay-staff-box">
+                <canvas id="freeplay-staff-canvas"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="freeplay-controls-bar">
+            <div class="control-pair">
+              <span>🎹 Scale Explorer:</span>
+              <select class="studio-select" id="fp-scale-root">
+                <option value="0">C</option><option value="1">C♯ / D♭</option><option value="2">D</option>
+                <option value="3">D♯ / E♭</option><option value="4">E</option><option value="5">F</option>
+                <option value="6">F♯ / G♭</option><option value="7">G</option><option value="8">G♯ / A♭</option>
+                <option value="9">A</option><option value="10">A♯ / B♭</option><option value="11">B</option>
+              </select>
+              <select class="studio-select" id="fp-scale-type">
+                <option value="none">Off</option>
+                <option value="major">Major Scale</option>
+                <option value="minor">Natural Minor</option>
+                <option value="pentatonic">Major Pentatonic</option>
+                <option value="minPent">Minor Pentatonic</option>
+                <option value="blues">Blues Scale</option>
+                <option value="dorian">Dorian Mode</option>
+                <option value="harmonicMin">Harmonic Minor</option>
+              </select>
+            </div>
+
+            <div class="control-pair">
+              <span>Sound:</span>
+              <select class="studio-select" id="fp-instrument">
+                <option value="grand">Concert Grand Piano</option>
+                <option value="epiano">Rhodes Electric Piano</option>
+                <option value="felt">Intimate Felt Piano</option>
+                <option value="synth">Neon Synth Keys</option>
+              </select>
+            </div>
+
+            <div class="control-pair">
+              <button class="btn-sm rec-btn" id="btn-fp-rec">⏺ Record</button>
+              <button class="btn-sm" id="btn-fp-play" disabled>▶ Playback</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ DOCKED INTERACTIVE PIANO KEYBOARD ============ -->
+      <div class="piano-dock" id="piano-dock">
+        <div class="piano-rail-info">
+          <span id="keyboard-help-strip">QWERTY: Z–M (Lower) · Q–] (Upper) · Space = Sustain · Arrows = Shift Octave</span>
+          <div class="piano-rail-controls">
+            <button type="button" class="sustain-indicator" id="sustain-indicator" title="Tap or hold Spacebar to toggle Sustain Pedal">SUSTAIN OFF</button>
+            <div class="rail-oct-group" title="Shift Octave">
+              <button type="button" class="rail-mini-btn" id="btn-oct-down" aria-label="Octave Down">◀</button>
+              <span id="octave-shift-label">Octave: 0</span>
+              <button type="button" class="rail-mini-btn" id="btn-oct-up" aria-label="Octave Up">▶</button>
+            </div>
+          </div>
+        </div>
+        <div id="piano-keyboard" aria-label="Interactive Piano Keyboard"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== SONG COMPLETE SUMMARY MODAL ==================== -->
+  <div class="modal-backdrop" id="summary-modal">
+    <div class="modal-card" style="text-align:center;">
+      <span class="lesson-badge" id="sum-mode-badge">Performance Complete</span>
+      <h3 id="sum-song-title" style="margin:6px 0 4px;font-size:22px;">Ode to Joy</h3>
+      <div class="summary-stars" id="sum-stars"></div>
+      <div id="sum-xp-pill" style="color:var(--accent-emerald);font-weight:800;font-size:14px;">+145 XP Earned!</div>
+
+      <div class="summary-grid">
+        <div class="summary-box">
+          <div class="summary-box-val" id="sum-score">0</div>
+          <div class="summary-box-lbl">Score</div>
+        </div>
+        <div class="summary-box">
+          <div class="summary-box-val" style="color:var(--accent-emerald)" id="sum-acc">100%</div>
+          <div class="summary-box-lbl">Accuracy</div>
+        </div>
+        <div class="summary-box">
+          <div class="summary-box-val" style="color:var(--accent-gold)" id="sum-combo">0</div>
+          <div class="summary-box-lbl">Max Combo</div>
+        </div>
+      </div>
+
+      <div class="breakdown-bar" id="sum-breakdown">
+        <span style="color:#fbbf24">Perfect: <strong id="sum-perf">0</strong></span>
+        <span style="color:#34d399">Great: <strong id="sum-great">0</strong></span>
+        <span style="color:#60a5fa">Good: <strong id="sum-good">0</strong></span>
+        <span style="color:#f87171">Miss: <strong id="sum-miss">0</strong></span>
+      </div>
+
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+        <button class="btn-sm" id="sum-replay-btn">↺ Replay</button>
+        <button class="play-cta-btn" id="sum-next-btn">Next Song →</button>
+        <button class="btn-sm" id="sum-close-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STUDIO SETTINGS MODAL ==================== -->
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚙️ Studio Settings</h3>
+        <button class="icon-btn" data-close-modal="settings-modal">✕</button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>Visual Theme</strong>
+          <div class="setting-desc">Switch studio atmosphere &amp; lighting</div>
+        </div>
+        <select class="studio-select" id="set-theme">
+          <option value="midnight">Midnight Studio</option>
+          <option value="ivory">Concert Ivory (Light)</option>
+          <option value="sunset">Lo-Fi Sunset</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>Piano Instrument</strong>
+          <div class="setting-desc">Real-time polyphonic Web Audio synth</div>
+        </div>
+        <select class="studio-select" id="set-instrument">
+          <option value="grand">Concert Grand Piano</option>
+          <option value="epiano">Rhodes Electric Piano</option>
+          <option value="felt">Intimate Felt Piano</option>
+          <option value="synth">Neon Synth Keys</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>Master Volume</strong>
+          <div class="setting-desc">Overall synthesizer loudness</div>
+        </div>
+        <input type="range" id="set-volume" min="0" max="100" value="82" />
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>Concert Hall Reverb</strong>
+          <div class="setting-desc">Warm acoustic room resonance</div>
+        </div>
+        <input type="range" id="set-reverb" min="0" max="100" value="30" />
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>Key Note Labels</strong>
+          <div class="setting-desc">Note names, Solfège, keyboard keys, or blank</div>
+        </div>
+        <select class="studio-select" id="set-labels">
+          <option value="names">Note Names (C4, D, E)</option>
+          <option value="solfege">Solfège (Do, Re, Mi)</option>
+          <option value="keys">Computer Keycaps Only</option>
+          <option value="off">Hidden (Pro Mode)</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>Computer Keyboard Layout</strong>
+          <div class="setting-desc">Map QWERTY keys to piano notes</div>
+        </div>
+        <select class="studio-select" id="set-keylayout">
+          <option value="dual">Dual-Octave Studio (Z–M + Q–])</option>
+          <option value="compact">Classic Home Row (A–')</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>Visible Piano Range</strong>
+          <div class="setting-desc">37 keys (large) or 49 keys (wide)</div>
+        </div>
+        <select class="studio-select" id="set-range">
+          <option value="mobile25">25 Keys (2 Octaves · Phone Touch)</option>
+          <option value="compact">37 Keys (C3 – C6 · Recommended)</option>
+          <option value="extended">49 Keys (C2 – C6 · Extended)</option>
+          <option value="wide61">61 Keys (C2 – C7 · Full Keyboard)</option>
+          <option value="full88">88 Keys (A0 – C8 · Grand Piano)</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>Show Finger Numbers (1–5)</strong>
+          <div class="setting-desc">Display recommended fingering on notes &amp; keys</div>
+        </div>
+        <input type="checkbox" id="set-fingers" checked />
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>Show QWERTY Keycap Hints</strong>
+          <div class="setting-desc">Small keyboard letters on piano keys</div>
+        </div>
+        <input type="checkbox" id="set-keyhints" checked />
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>Audio Timing Offset (<span id="set-latency-val">0</span> ms)</strong>
+          <div class="setting-desc">Adjust if using Bluetooth audio</div>
+        </div>
+        <input type="range" id="set-latency" min="-120" max="120" step="10" value="0" />
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>Real Piano A4 Tuning (<span id="set-a4-val">440</span> Hz)</strong>
+          <div class="setting-desc">Match older or slightly flat/sharp acoustic pianos</div>
+        </div>
+        <input type="range" id="set-a4" min="432" max="448" step="1" value="440" />
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong>Mute Accompaniment in Real Piano Mode</strong>
+          <div class="setting-desc">Prevents speaker-to-mic echo (uncheck when using headphones)</div>
+        </div>
+        <input type="checkbox" id="set-mic-mute-backing" checked />
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PROFILE, STATS & RESET MODAL ==================== -->
+  <div class="modal-backdrop" id="profile-modal">
+    <div class="modal-card" style="max-width:620px;">
+      <div class="modal-header">
+        <h3>🏆 Player Profile, Stats &amp; Badges</h3>
+        <button class="icon-btn" data-close-modal="profile-modal">✕</button>
+      </div>
+
+      <div class="prof-hero-card">
+        <div class="prof-avatar-circle" id="prof-badge">🎹</div>
+        <div style="flex:1;min-width:160px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:19px;font-weight:900;" id="prof-user-name">Player 1</span>
+            <span class="lesson-badge" id="prof-rank-title" style="margin:0;">Lv.1 · Novice Listener</span>
+          </div>
+          <div class="setting-desc" id="prof-xp-detail" style="margin-top:4px;">0 XP · Next rank at 250 XP</div>
+          <div class="xp-bar-mini" style="width:100%;height:7px;margin-top:6px;">
+            <div class="xp-bar-fill" id="prof-xp-fill" style="width:0%"></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <button class="btn-sm primary" id="btn-prof-switch-user">👥 Switch User</button>
+          <button class="btn-sm" id="btn-prof-edit-user">✏️ Edit Profile</button>
+        </div>
+      </div>
+
+      <div class="summary-grid prof-stats-4">
+        <div class="summary-box">
+          <div class="summary-box-val" id="prof-notes">0</div>
+          <div class="summary-box-lbl">Notes Played</div>
+        </div>
+        <div class="summary-box">
+          <div class="summary-box-val" style="color:var(--accent-gold)" id="prof-stars">0</div>
+          <div class="summary-box-lbl">Total Stars</div>
+        </div>
+        <div class="summary-box">
+          <div class="summary-box-val" style="color:var(--rh-color)" id="prof-chords">0/216</div>
+          <div class="summary-box-lbl">Chords</div>
+        </div>
+        <div class="summary-box">
+          <div class="summary-box-val" style="color:var(--accent-emerald)" id="prof-streak">1d</div>
+          <div class="summary-box-lbl">Day Streak</div>
+        </div>
+      </div>
+
+      <div style="font-weight:800;font-size:14px;">Achievements</div>
+      <div class="achievements-list" id="achievements-list"></div>
+
+      <!-- Granular Reset Stats Section -->
+      <div class="reset-stats-box">
+        <div class="reset-stats-head">
+          <strong>↺ Reset Player Stats</strong>
+          <span class="setting-desc" id="reset-target-caption">Applies only to Player 1 (other users are unaffected)</span>
+        </div>
+        <div class="reset-actions-grid">
+          <button class="btn-sm reset-opt-btn" data-reset-scope="songs">🎼 Reset Lesson &amp; Song Stars</button>
+          <button class="btn-sm reset-opt-btn" data-reset-scope="chords">🎹 Reset Mastered Chords</button>
+          <button class="btn-sm reset-opt-btn" data-reset-scope="arcade">🎯 Reset Skill Arcade Records</button>
+          <button class="btn-sm reset-opt-btn danger" data-reset-scope="all">🔄 Reset All Stats (Keep Settings)</button>
+          <button class="btn-sm reset-opt-btn danger" data-reset-scope="factory">⚠️ Full Reset (Stats + Settings)</button>
+        </div>
+
+        <div class="reset-confirm-bar" id="reset-confirm-bar">
+          <span id="reset-confirm-msg">Confirm reset?</span>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button class="btn-sm" id="btn-cancel-reset">Cancel</button>
+            <button class="btn-sm btn-danger-solid" id="btn-confirm-reset">Confirm Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SWITCH / MANAGE USERS MODAL ==================== -->
+  <div class="modal-backdrop" id="users-modal">
+    <div class="modal-card" style="max-width:620px;">
+      <div class="modal-header">
+        <h3>👥 Players &amp; Profiles</h3>
+        <button class="icon-btn" data-close-modal="users-modal">✕</button>
+      </div>
+
+      <div class="setting-desc" style="margin-bottom:12px;">
+        Each player tracks their own XP, ranks, lesson &amp; song stars, mastered chords, badges, and studio settings independently.
+      </div>
+
+      <div class="users-grid" id="users-grid"></div>
+
+      <!-- Add / Edit User Form -->
+      <div class="user-editor-box" id="user-editor-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <strong id="user-form-title">＋ Add New Player</strong>
+          <button class="mini-btn" id="btn-user-cancel-edit" style="display:none;">Cancel Edit</button>
+        </div>
+
+        <div class="user-form-row">
+          <input type="text" class="search-input" id="user-name-input" maxlength="24" placeholder="Enter player name (e.g. Emma, Dad, Alex)..." style="flex:1;width:auto;" />
+          <button class="play-cta-btn" id="btn-user-save">Create &amp; Switch</button>
+        </div>
+
+        <div class="user-picker-row">
+          <span class="setting-desc">Avatar:</span>
+          <div class="avatar-picker" id="user-avatar-picker"></div>
+        </div>
+
+        <div class="user-picker-row">
+          <span class="setting-desc">Color:</span>
+          <div class="color-picker" id="user-color-picker"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden MIDI File Input -->
+  <input type="file" id="midi-file-input" accept=".mid,.midi,audio/midi,audio/x-midi" multiple hidden />
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <!-- Modular Zero-Build Scripts (Works both via double-click file:// and localhost!) -->
+  <script src="js/theory.js"></script>
+  <script src="js/midi-parser.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/midi.js"></script>
+  <script src="js/mic.js"></script>
+  <script src="js/songs.js"></script>
+  <script src="js/staff.js"></script>
+  <script src="js/keyboard.js"></script>
+  <script src="js/highway.js"></script>
+  <script src="js/chords.js"></script>
+  <script src="js/trainers.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

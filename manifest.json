@@ -1,0 +1,26 @@
+{
+  "name": "KeyFlow Studio — Interactive Piano Learning",
+  "short_name": "KeyFlow",
+  "description": "Learn piano with falling notes, live Grand Staff sheet music, Real Piano microphone mode, 24 guided lessons, 216 interactive chords & custom MIDI upload.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
+  "categories": ["music", "education", "games"],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
